@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Redirect</title>
+</head>
+<body>
+<p id="msg"></p>
+<script>
+(function () {
+  var t = new URLSearchParams(location.search).get('t');
+  var uuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  if (t && uuid.test(t)) {
+    location.replace('hatch://thread/' + t);
+  } else {
+    document.getElementById('msg').textContent = 'リンクが正しくありません';
+  }
+})();
+</script>
+</body>
+</html>
