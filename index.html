@@ -4,19 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Redirect</title>
+<title>チャットを開く</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #14101a;
+    color: #ffffff;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .heart { font-size: 40px; margin-bottom: 16px; }
+  .msg { font-size: 16px; line-height: 1.7; margin-bottom: 28px; }
+  a.open-btn {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    background: #ff7eb6;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 20px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(255, 126, 182, 0.45);
+  }
+  a.open-btn:active { opacity: 0.85; }
+  a.alt-link {
+    display: inline-block;
+    margin-top: 28px;
+    color: #ffb9d9;
+    font-size: 14px;
+    text-decoration: underline;
+    padding: 12px;
+  }
+  .error { font-size: 16px; color: #ffb9d9; }
+</style>
 </head>
 <body>
-<p id="msg"></p>
+  <div id="app" style="display:none; flex-direction: column; align-items: center; width: 100%;">
+    <div class="heart">🖤</div>
+    <p class="msg">チャットへご案内します♡<br>自動で開かないときは、下のボタンを押してね</p>
+    <a id="openBtn" class="open-btn" href="#">チャットを開く</a>
+    <a id="altLink" class="alt-link" href="#">うまく開けないときはこちら</a>
+  </div>
+  <p id="errMsg" class="error" style="display:none;">リンクが正しくありません</p>
 <script>
 (function () {
-  var t = new URLSearchParams(location.search).get('t');
-  var uuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
-  if (t && uuid.test(t)) {
-    location.replace('hatch://thread/' + t);
-  } else {
-    document.getElementById('msg').textContent = 'リンクが正しくありません';
+  var params = new URLSearchParams(location.search);
+  var t = params.get('t') || '';
+  var uuidRe = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  if (!uuidRe.test(t)) {
+    document.getElementById('errMsg').style.display = 'block';
+    return;
   }
+  var target = 'hatch://thread/' + t;
+  var intentTarget = 'intent://thread/' + t + '#Intent;scheme=hatch;action=android.intent.action.VIEW;end';
+  var btn = document.getElementById('openBtn');
+  btn.href = target;
+  document.getElementById('altLink').href = intentTarget;
+  var app = document.getElementById('app');
+  app.style.display = 'flex';
+  // 自動遷移を試行（ブロックされる環境ではボタンが残る）
+  location.href = target;
 })();
 </script>
 </body>
